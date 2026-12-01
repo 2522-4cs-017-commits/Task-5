@@ -21,16 +21,27 @@ public:
     string getTitle() const { return title; }
     bool isBorrowed() const { return borrowed; }
 
-    bool borrow() { return false; } // TODO: false if already borrowed
-    bool giveBack() { return false; } // TODO: false if not borrowed
+    bool borrow() {
+        if (borrowed) return false;
+        borrowed = true;
+        return true;
+    }
+
+    bool giveBack() {
+        if (!borrowed) return false;
+        borrowed = false;
+        return true;
+    }
 
     virtual string type() const = 0; // "Book" or "DVD"
     virtual int loanDays() const = 0; // Book: 14, DVD: 3
     virtual string details() const = 0; // Book: "by <author>", DVD: "(<minutes> min)"
 
     // prints: [1] Book: OOP Made Easy by S. Malik - Available
-    friend ostream& operator<<(ostream& out, const Item& item) {
-        // TODO
+   friend ostream& operator<<(ostream& out, const Item& item) {
+        out << "[" << item.id << "] " << item.type() << ": "
+            << item.title << " " << item.details() << " - "
+            << (item.borrowed ? "Borrowed" : "Available");
         return out;
     }
 };
@@ -41,9 +52,9 @@ private:
 
 public:
     Book(int i, string t, string a) : Item(i, t) { author = a; }
-    string type() const override { return ""; } // TODO
-    int loanDays() const override { return 0; } // TODO
-    string details() const override { return ""; } // TODO
+    string type() const override { return "Book"; }
+    int loanDays() const override { return 14; }
+    string details() const override { return "by " + author; }
 };
 
 class DVD : public Item {
@@ -52,9 +63,9 @@ private:
 
 public:
     DVD(int i, string t, int m) : Item(i, t) { minutes = m; }
-    string type() const override { return ""; } // TODO
-    int loanDays() const override { return 0; } // TODO
-    string details() const override { return ""; } // TODO
+    string type() const override { return "DVD"; }
+    int loanDays() const override { return 3; }
+    string details() const override { return "(" + to_string(minutes) + " min)"; }
 };
 
 class Library {
@@ -65,13 +76,46 @@ private:
 
 public:
     Library() { count = 0; nextId = 1; }
-    ~Library() {} // TODO: delete every item
+    ~Library() {
+        for (int i = 0; i < count; i++) {
+            delete items[i];
+        }
+    }
 
-    int addBook(string title, string author) { return -1; } // TODO: new id, or -1 if full
-    int addDVD(string title, int minutes) { return -1; } // TODO: new id, or -1 if full
-    Item* findById(int id) { return nullptr; } // TODO: nullptr if not found
-    bool borrowItem(int id) { return false; } // TODO
-    bool returnItem(int id) { return false; } // TODO
+    int addBook(string title, string author) {
+        if (count >= 20) return -1;
+        items[count] = new Book(nextId, title, author);
+        count++;
+        return nextId++;
+    }
+
+    int addDVD(string title, int minutes) {
+        if (count >= 20) return -1;
+        items[count] = new DVD(nextId, title, minutes);
+        count++;
+        return nextId++;
+    }
+
+    Item* findById(int id) {
+        for (int i = 0; i < count; i++) {
+            if (items[i]->getId() == id) {
+                return items[i];
+            }
+        }
+        return nullptr;
+    }
+
+    bool borrowItem(int id) {
+        Item* item = findById(id);
+        if (item == nullptr) return false;
+        return item->borrow();
+    }
+
+    bool returnItem(int id) {
+        Item* item = findById(id);
+        if (item == nullptr) return false;
+        return item->giveBack();
+    }
 
     int size() const { return count; }
     const Item& getItem(int i) const { return *items[i]; }
