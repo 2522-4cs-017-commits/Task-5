@@ -76,13 +76,46 @@ private:
 
 public:
     Library() { count = 0; nextId = 1; }
-    ~Library() {} // TODO: delete every item
+    ~Library() {
+        for (int i = 0; i < count; i++) {
+            delete items[i];
+        }
+    }
 
-    int addBook(string title, string author) { return -1; } // TODO: new id, or -1 if full
-    int addDVD(string title, int minutes) { return -1; } // TODO: new id, or -1 if full
-    Item* findById(int id) { return nullptr; } // TODO: nullptr if not found
-    bool borrowItem(int id) { return false; } // TODO
-    bool returnItem(int id) { return false; } // TODO
+    int addBook(string title, string author) {
+        if (count >= 20) return -1;
+        items[count] = new Book(nextId, title, author);
+        count++;
+        return nextId++;
+    }
+
+    int addDVD(string title, int minutes) {
+        if (count >= 20) return -1;
+        items[count] = new DVD(nextId, title, minutes);
+        count++;
+        return nextId++;
+    }
+
+    Item* findById(int id) {
+        for (int i = 0; i < count; i++) {
+            if (items[i]->getId() == id) {
+                return items[i];
+            }
+        }
+        return nullptr;
+    }
+
+    bool borrowItem(int id) {
+        Item* item = findById(id);
+        if (item == nullptr) return false;
+        return item->borrow();
+    }
+
+    bool returnItem(int id) {
+        Item* item = findById(id);
+        if (item == nullptr) return false;
+        return item->giveBack();
+    }
 
     int size() const { return count; }
     const Item& getItem(int i) const { return *items[i]; }
