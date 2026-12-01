@@ -64,7 +64,7 @@ private:
 public:
     DVD(int i, string t, int m) : Item(i, t) { minutes = m; }
     string type() const override { return "DVD"; }
-    int loanDays() const override { return 3; }
+    int loanDays() const override { return 5; }
     string details() const override { return "(" + to_string(minutes) + " min)"; }
 };
 
