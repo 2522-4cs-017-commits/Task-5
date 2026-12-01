@@ -21,16 +21,27 @@ public:
     string getTitle() const { return title; }
     bool isBorrowed() const { return borrowed; }
 
-    bool borrow() { return false; } // TODO: false if already borrowed
-    bool giveBack() { return false; } // TODO: false if not borrowed
+    bool borrow() {
+        if (borrowed) return false;
+        borrowed = true;
+        return true;
+    }
+
+    bool giveBack() {
+        if (!borrowed) return false;
+        borrowed = false;
+        return true;
+    }
 
     virtual string type() const = 0; // "Book" or "DVD"
     virtual int loanDays() const = 0; // Book: 14, DVD: 3
     virtual string details() const = 0; // Book: "by <author>", DVD: "(<minutes> min)"
 
     // prints: [1] Book: OOP Made Easy by S. Malik - Available
-    friend ostream& operator<<(ostream& out, const Item& item) {
-        // TODO
+   friend ostream& operator<<(ostream& out, const Item& item) {
+        out << "[" << item.id << "] " << item.type() << ": "
+            << item.title << " " << item.details() << " - "
+            << (item.borrowed ? "Borrowed" : "Available");
         return out;
     }
 };
