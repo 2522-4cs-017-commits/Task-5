@@ -37,7 +37,7 @@ public:
     }
 
     void showSuccess(string msg) {
-        cout << "[OK] " << msg << "\n";
+        cout << ">> Done: " << msg << "\n";
     }
 
     void showError(string msg) {
